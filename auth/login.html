@@ -1,0 +1,377 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Masuk — DAMAI Kota Pekalongan</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.css">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,400;9..144,500;9..144,600&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+  :root{
+    color-scheme: light only;
+    --ink:#122E2E;
+    --ink-soft:#4B6664;
+    --paper:#F4F7F5;
+    --panel:#0E3D3B;
+    --panel-deep:#0A2E2C;
+    --coral:#E4602E;
+    --coral-deep:#B94A22;
+    --line: rgba(18,46,46,0.10);
+    --card-radius: 22px;
+  }
+  *{ box-sizing:border-box; }
+  html,body{ height:100%; }
+  body{
+    margin:0;
+    font-family:'Plus Jakarta Sans', sans-serif;
+    background: var(--paper);
+    color: var(--ink);
+    overflow-x:hidden;
+  }
+  .brand-word{
+    font-family:'Fraunces', serif;
+    font-weight:600;
+    letter-spacing:0.5px;
+  }
+  .shell{
+    min-height:100vh;
+    display:flex;
+  }
+  /* ---------- Left: story / network panel ---------- */
+  .story{
+    position:relative;
+    flex: 0 0 46%;
+    max-width:46%;
+    background: radial-gradient(120% 140% at 20% 10%, #135450 0%, var(--panel) 45%, var(--panel-deep) 100%);
+    color:#EAF4F1;
+    padding: 56px 52px;
+    display:flex;
+    flex-direction:column;
+    justify-content:space-between;
+    overflow:hidden;
+  }
+  .story-top{ position:relative; z-index:3; }
+  .story-mark{
+    display:inline-flex;
+    align-items:center;
+    gap:10px;
+    font-size:14px;
+    letter-spacing:1.5px;
+    text-transform:uppercase;
+    color:#BFE3DA;
+    opacity:0.9;
+  }
+  .story-mark i{ font-size:16px; color:var(--coral); }
+  .story h1{
+    font-family:'Fraunces', serif;
+    font-weight:500;
+    font-size:clamp(28px, 3vw, 40px);
+    line-height:1.25;
+    margin:22px 0 14px;
+    max-width: 9.5em;
+  }
+  .story p.lead-copy{
+    font-size:15.5px;
+    line-height:1.7;
+    color:#CFE6DF;
+    max-width: 34ch;
+    margin:0;
+  }
+  .story-bottom{ position:relative; z-index:3; }
+  .network-legend{
+    display:flex;
+    gap:22px;
+    flex-wrap:wrap;
+    font-size:12.5px;
+    color:#AFD7CC;
+    padding-top:18px;
+    border-top:1px solid rgba(255,255,255,0.14);
+  }
+  .network-legend span{ display:flex; align-items:center; gap:7px; }
+  .network-legend i{ font-size:13px; color:#7FC9B6; }
+
+  /* floating protective network */
+  .net-field{
+    position:absolute; inset:0;
+    z-index:1;
+    pointer-events:none;
+  }
+  .net-field svg{ position:absolute; inset:0; width:100%; height:100%; }
+  .net-field svg line{
+    stroke: rgba(255,255,255,0.14);
+    stroke-width:1;
+    stroke-dasharray: 3 6;
+    animation: dashmove 14s linear infinite;
+  }
+  @keyframes dashmove{ to{ stroke-dashoffset:-180; } }
+  .float-icon{
+    position:absolute;
+    color:#FFFFFF;
+    opacity:0.16;
+    animation: drift ease-in-out infinite;
+  }
+  .float-icon.accent{ color:var(--coral); opacity:0.5; }
+  @keyframes drift{
+    0%,100%{ transform: translate(0,0) rotate(0deg); }
+    50%{ transform: translate(6px,-14px) rotate(6deg); }
+  }
+  @media (prefers-reduced-motion: reduce){
+    .float-icon, .net-field svg line{ animation:none !important; }
+  }
+
+  /* ---------- Right: form panel ---------- */
+  .form-side{
+    flex:1;
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    padding: 40px 24px;
+    position:relative;
+  }
+  .form-wrap{ width:100%; max-width: 400px; }
+  .form-eyebrow{
+    font-size:12.5px;
+    letter-spacing:1.2px;
+    text-transform:uppercase;
+    color: var(--coral-deep);
+    font-weight:600;
+    margin-bottom:8px;
+  }
+  .form-wrap h2{
+    font-family:'Fraunces', serif;
+    font-weight:500;
+    font-size:28px;
+    margin-bottom:6px;
+  }
+  .form-wrap .sub{
+    color: var(--ink-soft);
+    font-size:14px;
+    margin-bottom:30px;
+  }
+  .field{ margin-bottom:18px; }
+  .field label{
+    display:block;
+    font-size:12.5px;
+    font-weight:600;
+    color: var(--ink-soft);
+    margin-bottom:7px;
+    letter-spacing:0.2px;
+  }
+  .input-shell{
+    display:flex;
+    align-items:center;
+    background:#fff;
+    border:1.5px solid var(--line);
+    border-radius:12px;
+    padding: 0 14px;
+    transition: border-color .15s ease, box-shadow .15s ease;
+  }
+  .input-shell:focus-within{
+    border-color: var(--panel);
+    box-shadow: 0 0 0 4px rgba(14,61,59,0.08);
+  }
+  .input-shell i{ color:#9AA9A7; font-size:16px; }
+  .input-shell input{
+    border:0; outline:0; flex:1;
+    padding: 12px 10px;
+    font-size:15px;
+    background:transparent;
+    color:var(--ink);
+    font-family:'Plus Jakarta Sans', sans-serif;
+  }
+  .toggle-eye{
+    background:none; border:0; color:#9AA9A7; cursor:pointer;
+    padding:4px; font-size:16px; line-height:1;
+  }
+  .toggle-eye:hover{ color:var(--panel); }
+  .row-between{
+    display:flex; align-items:center; justify-content:space-between;
+    margin-bottom:24px; font-size:13.5px;
+  }
+  .form-check-input:checked{ background-color: var(--panel); border-color: var(--panel); }
+  .link-muted{ color:var(--ink-soft); text-decoration:none; }
+  .link-muted:hover{ color:var(--coral-deep); }
+  .btn-masuk{
+    width:100%;
+    background: var(--panel);
+    color:#fff;
+    border:0;
+    border-radius:12px;
+    padding: 13px 16px;
+    font-weight:600;
+    font-size:15px;
+    letter-spacing:0.2px;
+    display:flex; align-items:center; justify-content:center; gap:8px;
+    transition: background .15s ease, transform .1s ease;
+  }
+  .btn-masuk:hover{ background: var(--panel-deep); }
+  .btn-masuk:active{ transform: translateY(1px); }
+  .route-note{
+    display:flex; gap:10px; align-items:flex-start;
+    margin-top:22px;
+    padding:13px 14px;
+    background: rgba(228,96,46,0.07);
+    border:1px solid rgba(228,96,46,0.18);
+    border-radius:12px;
+    font-size:12.5px;
+    color:#7A3E22;
+    line-height:1.55;
+  }
+  .route-note i{ font-size:15px; color:var(--coral-deep); margin-top:1px; }
+  .foot-note{
+    text-align:center;
+    font-size:12px;
+    color:#9AA9A7;
+    margin-top:34px;
+  }
+
+  /* ---------- Responsive ---------- */
+  @media (max-width: 991.98px){
+    .shell{ flex-direction:column; }
+    .story{
+      flex:none; max-width:100%; width:100%;
+      padding: 34px 28px 30px;
+      min-height:auto;
+    }
+    .story h1{ font-size:24px; max-width:none; }
+    .story p.lead-copy{ max-width:none; }
+    .network-legend{ display:none; }
+    .form-side{ padding: 34px 22px 46px; }
+  }
+  @media (max-width: 575.98px){
+    .story{ padding: 28px 20px 24px; }
+    .form-wrap h2{ font-size:24px; }
+  }
+</style>
+</head>
+<body>
+
+<div class="shell">
+
+  <!-- LEFT: protective network story panel -->
+  <div class="story">
+    <div class="net-field" id="netField">
+      <svg id="netSvg"></svg>
+    </div>
+
+    <div class="story-top">
+      <div class="story-mark"><i class="bi bi-shield-heart"></i> DPMPPA Kota Pekalongan</div>
+      <h1 class="brand-word">DAMAI, jaring perlindungan dari kelurahan hingga kota.</h1>
+      <p class="lead-copy">Satu pintu masuk untuk masyarakat, kelurahan, kecamatan, dan DPMPPA — setiap laporan diteruskan ke tangan yang tepat.</p>
+    </div>
+
+    <div class="story-bottom">
+      <div class="network-legend">
+        <span><i class="bi bi-house-heart"></i> Kelurahan</span>
+        <span><i class="bi bi-signpost-split"></i> Kecamatan</span>
+        <span><i class="bi bi-building"></i> DPMPPA</span>
+        <span><i class="bi bi-people"></i> Masyarakat</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- RIGHT: login form -->
+  <div class="form-side">
+    <div class="form-wrap">
+      <div class="form-eyebrow">Portal DAMAI</div>
+      <h2>Masuk ke akun Anda</h2>
+      <p class="sub">Gunakan username dan kata sandi yang terdaftar.</p>
+
+      <form id="loginForm" action="#" method="POST" novalidate>
+        <div class="field">
+          <label for="username">Username</label>
+          <div class="input-shell">
+            <i class="bi bi-person"></i>
+            <input type="text" id="username" name="username" placeholder="Masukkan username" autocomplete="username" required>
+          </div>
+        </div>
+
+        <div class="field">
+          <label for="password">Kata sandi</label>
+          <div class="input-shell">
+            <i class="bi bi-lock"></i>
+            <input type="password" id="password" name="password" placeholder="Masukkan kata sandi" autocomplete="current-password" required>
+            <button type="button" class="toggle-eye" id="toggleEye" aria-label="Tampilkan kata sandi">
+              <i class="bi bi-eye" id="eyeIcon"></i>
+            </button>
+          </div>
+        </div>
+
+        <div class="row-between">
+          <div class="form-check">
+            <input class="form-check-input" type="checkbox" id="remember" name="remember">
+            <label class="form-check-label link-muted" for="remember">Ingat saya</label>
+          </div>
+          <a href="#" class="link-muted">Lupa kata sandi?</a>
+        </div>
+
+        <button type="submit" class="btn-masuk">
+          Masuk <i class="bi bi-arrow-right"></i>
+        </button>
+
+        <div class="route-note">
+          <i class="bi bi-signpost-2"></i>
+          <span>Sistem akan otomatis mengarahkan Anda ke panel yang sesuai — masyarakat, admin kelurahan, admin kecamatan, atau admin DPMPPA — berdasarkan akun yang terdaftar.</span>
+        </div>
+      </form>
+
+      <p class="foot-note">Belum punya akun pelapor? <a href="#" class="link-muted" style="font-weight:600;">Daftar di sini</a></p>
+    </div>
+  </div>
+
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+<script>
+  // password visibility toggle
+  const toggleEye = document.getElementById('toggleEye');
+  const pwd = document.getElementById('password');
+  const eyeIcon = document.getElementById('eyeIcon');
+  toggleEye.addEventListener('click', () => {
+    const show = pwd.type === 'password';
+    pwd.type = show ? 'text' : 'password';
+    eyeIcon.className = show ? 'bi bi-eye-slash' : 'bi bi-eye';
+    toggleEye.setAttribute('aria-label', show ? 'Sembunyikan kata sandi' : 'Tampilkan kata sandi');
+  });
+
+  // generate a gentle "protective network" of drifting icons + connecting lines
+  (function initNetwork(){
+    const field = document.getElementById('netField');
+    const svg = document.getElementById('netSvg');
+    const icons = ['bi-shield-heart','bi-house-heart','bi-people','bi-heart','bi-signpost-split','bi-building'];
+    const w = field.clientWidth || 600, h = field.clientHeight || 700;
+    const points = [];
+    const count = window.innerWidth < 992 ? 6 : 10;
+
+    for(let i=0;i<count;i++){
+      const x = Math.random()*90+5;
+      const y = Math.random()*90+5;
+      points.push({x,y});
+      const el = document.createElement('i');
+      const accent = i % 4 === 0;
+      el.className = 'bi ' + icons[i % icons.length] + ' float-icon' + (accent ? ' accent' : '');
+      el.style.left = x + '%';
+      el.style.top = y + '%';
+      el.style.fontSize = (accent ? 20 : 15 + Math.random()*8) + 'px';
+      el.style.animationDuration = (5 + Math.random()*5) + 's';
+      el.style.animationDelay = (Math.random()*4) + 's';
+      field.appendChild(el);
+    }
+
+    // faint connecting lines between nearby points
+    let linesHtml = '';
+    for(let i=0;i<points.length;i++){
+      for(let j=i+1;j<points.length;j++){
+        const dx = points[i].x-points[j].x, dy = points[i].y-points[j].y;
+        if(Math.sqrt(dx*dx+dy*dy) < 38){
+          linesHtml += `<line x1="${points[i].x}%" y1="${points[i].y}%" x2="${points[j].x}%" y2="${points[j].y}%"/>`;
+        }
+      }
+    }
+    svg.innerHTML = linesHtml;
+  })();
+</script>
+</body>
+</html>
