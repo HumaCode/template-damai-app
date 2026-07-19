@@ -1,0 +1,730 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Pengaturan — DAMAI Kota Pekalongan</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.css">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+  :root{
+    color-scheme: light only;
+    --ink:#122E2E;
+    --ink-soft:#4B6664;
+    --ink-faint:#8FA3A1;
+    --paper:#F4F7F5;
+    --card:#FFFFFF;
+    --panel:#0E3D3B;
+    --panel-deep:#0A2E2C;
+    --coral:#E4602E;
+    --coral-deep:#B94A22;
+    --amber:#E8A23D;
+    --amber-deep:#8A5A0E;
+    --green:#2F8F6C;
+    --green-deep:#1F6B4E;
+    --line: rgba(18,46,46,0.10);
+    --shadow: 0 10px 30px rgba(14,61,59,0.08);
+    --dock-h: 66px;
+  }
+  *{ box-sizing:border-box; }
+  html,body{ height:100%; }
+  body{
+    margin:0;
+    font-family:'Poppins', sans-serif;
+    background: var(--paper);
+    color: var(--ink);
+    position:relative;
+    overflow-x:hidden;
+  }
+  a{ text-decoration:none; }
+
+  /* ---------- decorative background network (subtle, behind content) ---------- */
+  .bg-field{
+    position:fixed; inset:0; z-index:0; pointer-events:none; overflow:hidden;
+  }
+  .bg-field svg{ position:absolute; inset:0; width:100%; height:100%; }
+  .bg-field svg line{
+    stroke: rgba(14,61,59,0.07);
+    stroke-width:1;
+    stroke-dasharray: 3 7;
+    animation: dashmove 16s linear infinite;
+  }
+  @keyframes dashmove{ to{ stroke-dashoffset:-200; } }
+  .bg-icon{
+    position:absolute;
+    color: var(--panel);
+    opacity:0.05;
+    animation: drift ease-in-out infinite;
+  }
+  .bg-icon.accent{ color: var(--coral); opacity:0.06; }
+  @keyframes drift{
+    0%,100%{ transform: translate(0,0) rotate(0deg); }
+    50%{ transform: translate(8px,-16px) rotate(5deg); }
+  }
+  @media (prefers-reduced-motion: reduce){
+    .bg-icon, .bg-field svg line, .crumb-line line{ animation:none !important; }
+  }
+
+  /* ---------- topbar + dock nav (distinctive: floating pill dock, not a sidebar) ---------- */
+  .topbar{
+    position:sticky; top:0; z-index:40;
+    background: rgba(244,247,245,0.86);
+    backdrop-filter: blur(10px);
+    border-bottom: 1px solid var(--line);
+  }
+  .topbar-inner{
+    width:100%;
+    display:flex; align-items:center; justify-content:space-between;
+    padding: 14px clamp(18px, 3vw, 40px);
+    gap:18px;
+  }
+  .brand{
+    display:flex; align-items:center; gap:9px;
+    font-weight:700; font-size:19px; color:var(--panel);
+    flex:0 0 auto;
+  }
+  .brand i{ color:var(--coral); font-size:20px; }
+
+  .dock{
+    display:flex; align-items:center; gap:4px;
+    background:#fff;
+    border:1px solid var(--line);
+    border-radius:999px;
+    padding:6px;
+    box-shadow: var(--shadow);
+  }
+  .dock-item{
+    display:flex; align-items:center; gap:7px;
+    padding:9px 16px;
+    border-radius:999px;
+    font-size:13.5px; font-weight:500;
+    color: var(--ink-soft);
+    white-space:nowrap;
+    transition: background .18s ease, color .18s ease;
+  }
+  .dock-item i{ font-size:15px; }
+  .dock-item:hover{ background: rgba(14,61,59,0.06); color:var(--panel); }
+  .dock-item.active{ background: var(--panel); color:#fff; }
+  .dock-item.dropdown-toggle::after{ margin-left:6px; vertical-align:1px; }
+
+  .dock-sep{ width:1px; height:22px; background:var(--line); margin:0 4px; flex:0 0 auto; }
+
+  .dock-dropdown-menu{
+    margin-top:10px !important;
+    border:1px solid var(--line);
+    border-radius:14px;
+    box-shadow: var(--shadow);
+    padding:8px;
+    min-width:200px;
+  }
+  .dock-dropdown-item{
+    display:flex; align-items:center; gap:10px;
+    padding:9px 12px; border-radius:10px;
+    font-size:13px; font-weight:500; color:var(--ink);
+    transition: background .15s ease, color .15s ease;
+  }
+  .dock-dropdown-item i{ font-size:15px; color:var(--panel); width:18px; text-align:center; }
+  .dock-dropdown-item:hover{ background: rgba(14,61,59,0.07); color:var(--panel); }
+
+  .topbar-right{ display:flex; align-items:center; gap:10px; flex:0 0 auto; }
+  .icon-btn{
+    position:relative;
+    width:40px; height:40px; border-radius:50%;
+    display:flex; align-items:center; justify-content:center;
+    background:#fff; border:1px solid var(--line);
+    color:var(--ink-soft); font-size:16px; cursor:pointer;
+  }
+  .icon-btn .dot{
+    position:absolute; top:8px; right:9px;
+    width:7px; height:7px; border-radius:50%;
+    background: var(--coral); border:1.5px solid #fff;
+  }
+  .profile-chip{
+    display:flex; align-items:center; gap:9px;
+    background:#fff; border:1px solid var(--line);
+    border-radius:999px; padding:5px 12px 5px 5px;
+    cursor:pointer;
+  }
+  .avatar{
+    width:32px; height:32px; border-radius:50%;
+    background: var(--panel); color:#fff;
+    display:flex; align-items:center; justify-content:center;
+    font-size:12.5px; font-weight:600;
+  }
+  .profile-chip .who{ line-height:1.2; }
+  .profile-chip strong{ display:block; font-size:12.5px; }
+  .profile-chip small{ color:var(--ink-faint); font-size:11px; }
+
+  /* mobile dock becomes a bottom tab bar */
+  @media (max-width: 767.98px){
+    .dock{
+      position:fixed; left:12px; right:12px; bottom:12px; z-index:50;
+      justify-content:flex-start;
+      padding:8px;
+      overflow-x:auto;
+      scrollbar-width:none;
+    }
+    .dock::-webkit-scrollbar{ display:none; }
+    .dock-item{ flex-direction:column; gap:3px; padding:7px 10px; font-size:10px; flex:0 0 auto; }
+    .dock-item span{ display:block; }
+    .dock-sep{ display:none; }
+    .dock-dropdown-menu{ position:fixed !important; left:12px !important; right:12px !important; bottom:76px !important; width:auto; }
+    body{ padding-bottom: 84px; }
+  }
+  @media (min-width:768px) and (max-width:1199.98px){
+    .dock-item span{ display:none; }
+    .dock-item{ padding:10px; }
+  }
+
+  /* ---------- content ---------- */
+  .content{
+    position:relative; z-index:1;
+    width:100%;
+    padding: 26px clamp(18px, 3vw, 40px) 60px;
+  }
+
+  /* interactive animated breadcrumb */
+  .crumb{
+    display:flex; align-items:center; gap:0;
+    margin-bottom:26px; flex-wrap:wrap;
+  }
+  .crumb-item{
+    display:flex; align-items:center; gap:6px;
+    background:#fff; border:1px solid var(--line);
+    padding:6px 13px; border-radius:999px;
+    font-size:12.5px; font-weight:500; color:var(--ink-soft);
+    transition: transform .15s ease, color .15s ease, border-color .15s ease;
+  }
+  .crumb-item i{ font-size:13px; }
+  a.crumb-item:hover{ transform: translateY(-2px); color:var(--panel); border-color:var(--panel); }
+  .crumb-item.current{ background: var(--panel); color:#fff; border-color:var(--panel); }
+  .crumb-line{ width:34px; height:12px; display:flex; align-items:center; }
+  .crumb-line svg{ width:100%; height:100%; }
+  .crumb-line line{ stroke: var(--coral); stroke-width:1.6; stroke-dasharray:3 4; animation: dashmove 3.5s linear infinite; }
+
+  .page-head{
+    display:flex; align-items:flex-end; justify-content:space-between;
+    gap:16px; flex-wrap:wrap; margin-bottom:26px;
+  }
+  .eyebrow{
+    font-size:12px; font-weight:600; letter-spacing:1px; text-transform:uppercase;
+    color: var(--coral-deep);
+  }
+  .page-head h1{
+    font-size:24px; font-weight:600; margin:6px 0 4px; color:var(--ink);
+  }
+  .page-head p{ margin:0; color:var(--ink-soft); font-size:13.5px; }
+  .date-chip{
+    background:#fff; border:1px solid var(--line); border-radius:12px;
+    padding:9px 14px; font-size:12.5px; color:var(--ink-soft);
+    display:flex; align-items:center; gap:8px;
+  }
+  .date-chip i{ color:var(--coral); }
+
+  /* stat grid */
+  .stat-grid{
+    display:grid; grid-template-columns:repeat(4,1fr); gap:16px;
+    margin-bottom:22px;
+  }
+  .stat-card{
+    background:var(--card); border:1px solid var(--line); border-radius:18px;
+    padding:20px; box-shadow:var(--shadow);
+    display:flex; flex-direction:column; gap:10px;
+  }
+  .stat-top{ display:flex; align-items:center; justify-content:space-between; }
+  .stat-icon{
+    width:38px; height:38px; border-radius:12px;
+    display:flex; align-items:center; justify-content:center; font-size:17px;
+  }
+  .stat-icon.i-teal{ background:rgba(14,61,59,0.08); color:var(--panel); }
+  .stat-icon.i-amber{ background:rgba(232,162,61,0.15); color:var(--amber-deep); }
+  .stat-icon.i-coral{ background:rgba(228,96,46,0.12); color:var(--coral-deep); }
+  .stat-icon.i-green{ background:rgba(47,143,108,0.12); color:var(--green-deep); }
+  .stat-trend{ font-size:11.5px; font-weight:600; color:var(--green-deep); display:flex; align-items:center; gap:3px; }
+  .stat-num{ font-size:26px; font-weight:700; color:var(--ink); }
+  .stat-label{ font-size:12.5px; color:var(--ink-soft); }
+
+  /* two column panels */
+  .grid-2col{ display:grid; grid-template-columns: 1.4fr 1fr; gap:16px; margin-bottom:16px; align-items:stretch; }
+  .panel-card{
+    background:var(--card); border:1px solid var(--line); border-radius:18px;
+    padding:22px; box-shadow:var(--shadow);
+  }
+  .panel-head{ display:flex; align-items:center; justify-content:space-between; margin-bottom:16px; }
+  .panel-head h2{ font-size:15px; font-weight:600; margin:0; }
+  .panel-head .see-all{ font-size:12px; color:var(--coral-deep); font-weight:600; }
+
+  .bar-chart{ display:flex; align-items:flex-end; gap:12px; height:170px; padding-top:6px; }
+  .bar-chart .bar-col{ flex:1; display:flex; flex-direction:column; align-items:center; gap:8px; height:100%; justify-content:flex-end; }
+  .bar-chart .bar{ width:100%; max-width:26px; border-radius:8px 8px 4px 4px; background: linear-gradient(180deg, var(--panel), var(--panel-deep)); transition: transform .2s ease; }
+  .bar-chart .bar-col:nth-child(4) .bar,.bar-chart .bar-col:nth-child(5) .bar{ background: linear-gradient(180deg, var(--coral), var(--coral-deep)); }
+  .bar-chart .bar-col:hover .bar{ transform: scaleY(1.04); transform-origin:bottom; }
+  .bar-chart .bar-lbl{ font-size:11px; color:var(--ink-faint); }
+
+  .queue-item{ display:flex; align-items:center; gap:12px; padding:11px 0; border-bottom:1px solid var(--line); }
+  .queue-item:last-child{ border-bottom:0; padding-bottom:0; }
+  .queue-dot{ width:9px; height:9px; border-radius:50%; flex:0 0 auto; }
+  .queue-dot.pending{ background:var(--amber); }
+  .queue-dot.referred{ background:var(--panel); }
+  .queue-dot.done{ background:var(--green); }
+  .queue-text{ flex:1; }
+  .queue-text strong{ display:block; font-size:13px; }
+  .queue-text small{ color:var(--ink-faint); font-size:11.5px; }
+  .queue-time{ font-size:11px; color:var(--ink-faint); white-space:nowrap; }
+
+  /* table */
+  .table-card{ overflow-x:auto; }
+  table.laporan{ width:100%; border-collapse:collapse; font-size:13px; min-width:640px; }
+  table.laporan th{
+    text-align:left; padding:10px 12px; color:var(--ink-faint);
+    font-weight:600; font-size:11.5px; text-transform:uppercase; letter-spacing:0.4px;
+    border-bottom:1px solid var(--line);
+  }
+  table.laporan td{ padding:13px 12px; border-bottom:1px solid var(--line); color:var(--ink); }
+  table.laporan tr:last-child td{ border-bottom:0; }
+  .kode{ font-weight:600; color:var(--panel); }
+  .badge-status{
+    display:inline-flex; align-items:center; gap:6px;
+    padding:5px 11px; border-radius:999px; font-size:11.5px; font-weight:600;
+    border:1px solid transparent;
+  }
+  .badge-pending{ background:rgba(232,162,61,0.13); color:var(--amber-deep); border-color:rgba(232,162,61,0.3); }
+  .badge-processing{ background:rgba(228,96,46,0.1); color:var(--coral-deep); border-color:rgba(228,96,46,0.28); }
+  .badge-done{ background:rgba(47,143,108,0.12); color:var(--green-deep); border-color:rgba(47,143,108,0.28); }
+  .badge-unassigned{ background:transparent; border:1.4px dashed rgba(18,46,46,0.22); color:var(--ink-faint); }
+  .muted-cell{ color:var(--ink-faint); font-size:12.5px; }
+  .badge-referred{ background:rgba(14,61,59,0.08); color:var(--panel); border-color:rgba(14,61,59,0.22); }
+
+  /* wilayah page: add button, icon actions, filter select, modal */
+  .btn-add{
+    display:flex; align-items:center; gap:7px;
+    background: var(--panel); color:#fff; border:0;
+    padding:9px 15px; border-radius:10px; font-size:12.5px; font-weight:600;
+    font-family:'Poppins',sans-serif; transition: background .15s ease;
+  }
+  .btn-add:hover{ background: var(--panel-deep); }
+  .filter-select{
+    border:1px solid var(--line); border-radius:10px; padding:9px 12px;
+    font-size:12.5px; font-family:'Poppins',sans-serif; color:var(--ink-soft); background:#fff;
+  }
+  .icon-action{
+    width:32px; height:32px; border-radius:9px; border:1px solid var(--line);
+    background:#fff; color:var(--ink-soft); font-size:13px; margin-right:6px;
+    display:inline-flex; align-items:center; justify-content:center;
+  }
+  .icon-action:hover{ background: rgba(14,61,59,0.06); color:var(--panel); border-color:var(--panel); }
+  .icon-action.danger:hover{ background: rgba(228,96,46,0.1); color:var(--coral-deep); border-color:var(--coral); }
+  .dmc-modal{ border-radius:20px; border:1px solid var(--line); font-family:'Poppins',sans-serif; }
+  .dmc-modal .modal-header{ border-bottom:1px solid var(--line); padding:18px 22px; }
+  .dmc-modal .modal-title{ font-size:15.5px; font-weight:600; color:var(--ink); display:flex; align-items:center; gap:9px; }
+  .dmc-modal .modal-title i{ color:var(--coral-deep); }
+  .dmc-modal .modal-body{ padding:20px 22px; }
+  .dmc-modal .modal-footer{ border-top:1px solid var(--line); padding:16px 22px; }
+  .btn-ghost{
+    background:#fff; border:1px solid var(--line); color:var(--ink-soft);
+    padding:11px 18px; border-radius:10px; font-size:13px; font-weight:600;
+    font-family:'Poppins',sans-serif;
+  }
+  .btn-ghost:hover{ background:var(--paper); }
+
+  /* profil page */
+  .profile-grid{ display:grid; grid-template-columns: 300px 1fr; gap:16px; align-items:start; }
+  .profile-card{ text-align:center; }
+  .avatar-upload{ position:relative; width:84px; height:84px; margin:6px auto 16px; }
+  .avatar-big{
+    width:84px; height:84px; border-radius:50%;
+    background: var(--panel); color:#fff; font-size:26px; font-weight:600;
+    display:flex; align-items:center; justify-content:center;
+  }
+  .avatar-edit-btn{
+    position:absolute; bottom:-2px; right:-2px;
+    width:30px; height:30px; border-radius:50%;
+    background:var(--coral); color:#fff; border:3px solid #fff;
+    display:flex; align-items:center; justify-content:center; font-size:12px; cursor:pointer;
+  }
+  .avatar-edit-btn:hover{ background:var(--coral-deep); }
+  .profile-name{ font-size:16px; font-weight:600; margin:0 0 4px; }
+  .profile-role{ font-size:12px; color:var(--ink-faint); margin:0 0 18px; display:flex; align-items:center; justify-content:center; gap:6px; }
+  .profile-role i{ color:var(--coral-deep); }
+  .profile-info-list{ text-align:left; border-top:1px solid var(--line); padding-top:16px; margin-bottom:16px; }
+  .profile-info-item{ display:flex; align-items:center; gap:10px; font-size:12.5px; color:var(--ink-soft); padding:7px 0; }
+  .profile-info-item i{ color:var(--panel); font-size:14px; width:16px; }
+  .profile-status-badge{ border-top:1px solid var(--line); padding-top:16px; }
+  .profile-form-footer{ display:flex; justify-content:flex-end; margin-top:6px; }
+  @media (max-width:991.98px){ .profile-grid{ grid-template-columns:1fr; } }
+
+  /* pengaturan page */
+  .settings-stack{ display:flex; flex-direction:column; gap:16px; }
+  .switch-row{
+    display:flex; align-items:center; justify-content:space-between; gap:16px;
+    padding:14px 0; border-bottom:1px solid var(--line);
+  }
+  .switch-text strong{ display:block; font-size:13.5px; font-weight:600; color:var(--ink); margin-bottom:3px; }
+  .switch-text small{ color:var(--ink-faint); font-size:12px; }
+  .section-note{ font-size:12.5px; color:var(--ink-faint); margin:-6px 0 16px; }
+  .panel-head span.badge-status{ margin-left:auto; }
+  .form-check-input:checked{ background-color: var(--panel); border-color: var(--panel); }
+  .form-check-input:focus{ box-shadow: 0 0 0 0.2rem rgba(14,61,59,0.15); border-color: var(--panel); }
+  .toggle-eye{ background:none; border:0; color:#9AA9A7; cursor:pointer; padding:4px; font-size:16px; line-height:1; }
+  .toggle-eye:hover{ color:var(--panel); }
+
+  /* menu manajemen page */
+  .field-row{ display:grid; grid-template-columns:1fr 1fr; gap:14px; }
+  .menu-icon-preview{
+    width:36px; height:36px; border-radius:10px;
+    background:rgba(14,61,59,0.07); color:var(--panel);
+    display:flex; align-items:center; justify-content:center; font-size:16px;
+  }
+  .menu-icon-preview.sub{ background:rgba(228,96,46,0.08); color:var(--coral-deep); margin-left:14px; }
+  .role-chips{ display:flex; flex-wrap:wrap; gap:5px; }
+  .role-chip{
+    font-size:10.5px; font-weight:600; padding:3px 9px; border-radius:999px;
+    background:rgba(14,61,59,0.07); color:var(--panel); border:1px solid rgba(14,61,59,0.16);
+  }
+  .role-check-group{ display:flex; gap:16px; flex-wrap:wrap; }
+  .role-check{ display:flex; align-items:center; gap:7px; font-size:13px; color:var(--ink-soft); }
+  @media (max-width:575.98px){ .field-row{ grid-template-columns:1fr; gap:0; } }
+  .field{ margin-bottom:16px; }
+  .field label{ display:block; font-size:12.5px; font-weight:600; color:var(--ink-soft); margin-bottom:7px; }
+  .field-hint{ font-size:11px; color:var(--ink-faint); margin-top:6px; }
+  .input-shell{
+    display:flex; align-items:center; background:#fff;
+    border:1.5px solid var(--line); border-radius:12px; padding:0 14px;
+    transition: border-color .15s ease, box-shadow .15s ease;
+  }
+  .input-shell:focus-within{ border-color:var(--panel); box-shadow:0 0 0 4px rgba(14,61,59,0.08); }
+  .input-shell i{ color:#9AA9A7; font-size:16px; }
+  .input-shell input{
+    border:0; outline:0; flex:1; padding:11px 10px; font-size:14.5px;
+    background:transparent; color:var(--ink); font-family:'Poppins',sans-serif;
+  }
+
+  /* footer */
+  .site-footer{
+    position:relative; z-index:1;
+    background: radial-gradient(120% 140% at 80% 0%, #135450 0%, var(--panel) 45%, var(--panel-deep) 100%);
+    color:#CFE6DF; margin-top:20px;
+  }
+  .footer-inner{
+    width:100%; padding:44px clamp(18px, 3vw, 40px) 26px;
+    display:grid; grid-template-columns: 1.3fr 1fr 1fr; gap:32px;
+  }
+  .footer-brand{ display:flex; align-items:center; gap:9px; font-weight:700; font-size:17px; color:#fff; margin-bottom:10px; }
+  .footer-brand i{ color:var(--coral); }
+  .site-footer p{ font-size:12.5px; line-height:1.7; color:#AFD7CC; max-width:32ch; }
+  .footer-col h6{ font-size:12px; text-transform:uppercase; letter-spacing:1px; color:#7FC9B6; margin-bottom:14px; }
+  .footer-col a{ display:block; font-size:12.5px; color:#CFE6DF; margin-bottom:9px; }
+  .footer-col a:hover{ color:var(--coral); }
+  .footer-bottom{
+    border-top:1px solid rgba(255,255,255,0.12);
+    padding:16px clamp(18px, 3vw, 40px); width:100%;
+    display:flex; align-items:center; justify-content:space-between; flex-wrap:wrap; gap:10px;
+    font-size:11.5px; color:#8FBCB0;
+  }
+  .footer-bottom .socials{ display:flex; gap:10px; }
+  .footer-bottom .socials a{
+    width:30px; height:30px; border-radius:50%; border:1px solid rgba(255,255,255,0.18);
+    display:flex; align-items:center; justify-content:center; color:#CFE6DF; font-size:13px;
+  }
+  .footer-bottom .socials a:hover{ background:var(--coral); border-color:var(--coral); color:#fff; }
+
+  /* responsive */
+  @media (max-width: 991.98px){
+    .stat-grid{ grid-template-columns:repeat(2,1fr); }
+    .grid-2col{ grid-template-columns:1fr; }
+    .footer-inner{ grid-template-columns:1fr 1fr; }
+  }
+  @media (max-width: 575.98px){
+    .stat-grid{ grid-template-columns:1fr; }
+    .topbar-right .profile-chip .who{ display:none; }
+    .footer-inner{ grid-template-columns:1fr; padding:34px 20px 20px; }
+    .page-head{ align-items:flex-start; }
+  }
+</style>
+</head>
+<body>
+
+<div class="bg-field" id="bgField"><svg id="bgSvg"></svg></div>
+
+<header class="topbar">
+  <div class="topbar-inner">
+    <a class="brand" href="#"><i class="bi bi-shield-heart"></i> DAMAI</a>
+
+    <nav class="dock" id="dock">
+      <a class="dock-item" href="dashboard.html"><i class="bi bi-speedometer2"></i><span>Dashboard</span></a>
+      <a class="dock-item" href="laporan.html"><i class="bi bi-envelope-open"></i><span>Laporan masuk</span></a>
+      <a class="dock-item" href="penugasan.html"><i class="bi bi-person-check"></i><span>Penugasan</span></a>
+      <a class="dock-item" href="#"><i class="bi bi-inbox"></i><span>Rujukan</span></a>
+      <a class="dock-item" href="#"><i class="bi bi-clipboard-pulse"></i><span>Diproses</span></a>
+      <a class="dock-item" href="#"><i class="bi bi-heart-pulse"></i><span>Pelayanan</span></a>
+      <a class="dock-item" href="rekap.html"><i class="bi bi-file-earmark-bar-graph"></i><span>Rekap</span></a>
+      <a class="dock-item" href="wilayah.html"><i class="bi bi-map"></i><span>Wilayah</span></a>
+
+      <div class="dock-sep"></div>
+
+      <div class="dropdown">
+        <a class="dock-item dropdown-toggle" href="#" role="button" data-bs-toggle="dropdown" aria-expanded="false">
+          <i class="bi bi-sliders2"></i><span>Konfigurasi</span>
+        </a>
+        <ul class="dropdown-menu dock-dropdown-menu">
+          <li><a class="dock-dropdown-item" href="#"><i class="bi bi-person-badge"></i> Role</a></li>
+          <li><a class="dock-dropdown-item" href="#"><i class="bi bi-key"></i> Permission</a></li>
+          <li><a class="dock-dropdown-item" href="#"><i class="bi bi-shield-lock"></i> Akses user</a></li>
+          <li><a class="dock-dropdown-item" href="#"><i class="bi bi-people"></i> User</a></li>
+          <li><hr style="margin:6px 4px; border-color:var(--line);"></li>
+          <li><a class="dock-dropdown-item" href="menu-manajemen.html"><i class="bi bi-menu-button-wide"></i> Menu manajemen</a></li>
+        </ul>
+      </div>
+
+      <div class="dropdown">
+        <a class="dock-item dropdown-toggle active" href="#" role="button" data-bs-toggle="dropdown" aria-expanded="false">
+          <i class="bi bi-gear"></i><span>Setting</span>
+        </a>
+        <ul class="dropdown-menu dock-dropdown-menu">
+          <li><a class="dock-dropdown-item" href="profil.html"><i class="bi bi-person-circle"></i> Profil</a></li>
+          <li><a class="dock-dropdown-item" href="pengaturan.html"><i class="bi bi-gear-wide-connected"></i> Pengaturan</a></li>
+        </ul>
+      </div>
+    </nav>
+
+    <div class="topbar-right">
+      <button class="icon-btn" aria-label="Notifikasi"><i class="bi bi-bell"></i><span class="dot"></span></button>
+      <div class="profile-chip">
+        <div class="avatar">DP</div>
+        <div class="who">
+          <strong>Admin DPMPPA</strong>
+          <small>Kota Pekalongan</small>
+        </div>
+        <i class="bi bi-chevron-down" style="font-size:11px;color:var(--ink-faint);"></i>
+      </div>
+    </div>
+  </div>
+</header>
+
+<main class="content">
+
+  <nav class="crumb" aria-label="breadcrumb">
+    <a class="crumb-item" href="dashboard.html"><i class="bi bi-house"></i> Beranda</a>
+    <span class="crumb-line"><svg viewBox="0 0 40 12"><line x1="2" y1="6" x2="38" y2="6"/></svg></span>
+    <a class="crumb-item" href="#"><i class="bi bi-gear"></i> Setting</a>
+    <span class="crumb-line"><svg viewBox="0 0 40 12"><line x1="2" y1="6" x2="38" y2="6"/></svg></span>
+    <span class="crumb-item current"><i class="bi bi-gear-wide-connected"></i> Pengaturan</span>
+  </nav>
+
+  <div class="page-head">
+    <div>
+      <span class="eyebrow">Setting</span>
+      <h1>Pengaturan</h1>
+      <p>Konfigurasi notifikasi, keamanan, identitas instansi, dan integrasi sistem DAMAI.</p>
+    </div>
+  </div>
+
+  <div class="settings-stack">
+
+    <div class="panel-card">
+      <div class="panel-head">
+        <h2><i class="bi bi-bell" style="color:var(--panel); margin-right:6px;"></i>Notifikasi</h2>
+      </div>
+      <div class="switch-row">
+        <div class="switch-text"><strong>Laporan baru masuk</strong><small>Dapat notifikasi setiap ada laporan baru dari masyarakat.</small></div>
+        <div class="form-check form-switch"><input class="form-check-input" type="checkbox" role="switch" checked></div>
+      </div>
+      <div class="switch-row">
+        <div class="switch-text"><strong>Laporan dirujuk ke saya</strong><small>Dapat notifikasi saat kelurahan/kecamatan merujuk kasus.</small></div>
+        <div class="form-check form-switch"><input class="form-check-input" type="checkbox" role="switch" checked></div>
+      </div>
+      <div class="switch-row" style="border-bottom:0;">
+        <div class="switch-text"><strong>Pengingat laporan tertunda</strong><small>Ingatkan jika laporan belum ditangani lebih dari 24 jam.</small></div>
+        <div class="form-check form-switch"><input class="form-check-input" type="checkbox" role="switch"></div>
+      </div>
+      <div class="field" style="margin:16px 0 0;">
+        <label>Kirim notifikasi lewat</label>
+        <div class="role-check-group">
+          <label class="role-check"><input type="checkbox" checked> Email</label>
+          <label class="role-check"><input type="checkbox" checked> WhatsApp</label>
+          <label class="role-check"><input type="checkbox"> Notifikasi dalam aplikasi saja</label>
+        </div>
+      </div>
+    </div>
+
+    <div class="panel-card">
+      <div class="panel-head">
+        <h2><i class="bi bi-shield-lock" style="color:var(--coral-deep); margin-right:6px;"></i>Keamanan</h2>
+      </div>
+      <div class="switch-row">
+        <div class="switch-text"><strong>Verifikasi 2 langkah</strong><small>Wajib kode OTP WhatsApp setiap login dari perangkat baru.</small></div>
+        <div class="form-check form-switch"><input class="form-check-input" type="checkbox" role="switch" checked></div>
+      </div>
+      <div class="switch-row" style="border-bottom:0;">
+        <div class="field" style="margin-bottom:0; flex:1;">
+          <label>Otomatis keluar setelah tidak aktif</label>
+          <div class="input-shell">
+            <i class="bi bi-clock-history"></i>
+            <select style="border:0; outline:0; flex:1; padding:11px 10px; font-size:14.5px; background:transparent; color:var(--ink); font-family:'Poppins',sans-serif;">
+              <option>15 menit</option>
+              <option selected>30 menit</option>
+              <option>60 menit</option>
+            </select>
+          </div>
+        </div>
+      </div>
+      <div class="profile-form-footer" style="justify-content:space-between; align-items:center;">
+        <span class="muted-cell">Terakhir login: 19 Jul 2026, 08.42 dari Chrome · Pekalongan</span>
+        <button type="button" class="btn-ghost"><i class="bi bi-box-arrow-right"></i> Keluar dari perangkat lain</button>
+      </div>
+    </div>
+
+    <div class="panel-card">
+      <div class="panel-head">
+        <h2><i class="bi bi-building" style="color:var(--panel); margin-right:6px;"></i>Identitas instansi &amp; tanda tangan PDF</h2>
+      </div>
+      <p class="section-note">Data ini otomatis muncul di kop surat dan tanda tangan dokumen rekap PDF.</p>
+      <div class="field-row">
+        <div class="field">
+          <label>Nama instansi</label>
+          <div class="input-shell"><i class="bi bi-building"></i><input type="text" value="DPMPPA Kota Pekalongan"></div>
+        </div>
+        <div class="field">
+          <label>Alamat kantor</label>
+          <div class="input-shell"><i class="bi bi-geo-alt"></i><input type="text" placeholder="Alamat lengkap kantor DPMPPA"></div>
+        </div>
+      </div>
+      <div class="field-row">
+        <div class="field">
+          <label>Nama Kepala Dinas</label>
+          <div class="input-shell"><i class="bi bi-person-badge"></i><input type="text" placeholder="Nama lengkap kepala dinas"></div>
+        </div>
+        <div class="field">
+          <label>NIP Kepala Dinas</label>
+          <div class="input-shell"><i class="bi bi-hash"></i><input type="text" placeholder="NIP kepala dinas"></div>
+        </div>
+      </div>
+      <div class="field" style="margin-bottom:0;">
+        <label>Kontak darurat (tampil di footer aplikasi)</label>
+        <div class="input-shell"><i class="bi bi-telephone"></i><input type="text" placeholder="(0285) 421 xxx"></div>
+      </div>
+      <div class="profile-form-footer">
+        <button type="button" class="btn-daftar" style="width:auto; padding:11px 22px;">Simpan identitas</button>
+      </div>
+    </div>
+
+    <div class="panel-card">
+      <div class="panel-head">
+        <h2><i class="bi bi-whatsapp" style="color:var(--coral-deep); margin-right:6px;"></i>Integrasi WhatsApp gateway</h2>
+        <span class="badge-status badge-done"><i class="bi bi-check-circle"></i> Terhubung</span>
+      </div>
+      <p class="section-note">Digunakan untuk mengirim kode OTP verifikasi akun masyarakat via Fonnte.</p>
+      <div class="field-row">
+        <div class="field">
+          <label>Nomor pengirim</label>
+          <div class="input-shell"><i class="bi bi-telephone"></i><input type="text" value="0895xxxxxxxx" disabled style="color:var(--ink-soft);"></div>
+        </div>
+        <div class="field">
+          <label>Token API Fonnte</label>
+          <div class="input-shell">
+            <i class="bi bi-key"></i>
+            <input type="password" id="fonnteToken" value="fonnte-xxxxxxxxxxxxxxxx">
+            <button type="button" class="toggle-eye" data-target="fonnteToken"><i class="bi bi-eye"></i></button>
+          </div>
+        </div>
+      </div>
+      <div class="profile-form-footer">
+        <button type="button" class="btn-ghost"><i class="bi bi-arrow-repeat"></i> Tes koneksi</button>
+        <button type="button" class="btn-daftar" style="width:auto; padding:11px 22px;">Simpan integrasi</button>
+      </div>
+    </div>
+
+  </div>
+
+</main>
+
+<footer class="site-footer">
+  <div class="footer-inner">
+    <div>
+      <div class="footer-brand"><i class="bi bi-shield-heart"></i> DAMAI</div>
+      <p>Sistem pencatatan, verifikasi, dan penanganan kasus kekerasan terhadap perempuan dan anak — menghubungkan masyarakat, kelurahan, kecamatan, dan DPMPPA Kota Pekalongan.</p>
+    </div>
+    <div class="footer-col">
+      <h6>Navigasi</h6>
+      <a href="#">Dashboard</a>
+      <a href="#">Rujukan masuk</a>
+      <a href="#">Rekap laporan</a>
+      <a href="#">Pengaturan</a>
+    </div>
+    <div class="footer-col">
+      <h6>Kontak darurat</h6>
+      <a href="#"><i class="bi bi-telephone"></i> (0285) 421 xxx</a>
+      <a href="#"><i class="bi bi-envelope"></i> dpmppa@pekalongankota.go.id</a>
+      <a href="#"><i class="bi bi-geo-alt"></i> Kota Pekalongan</a>
+    </div>
+  </div>
+  <div class="footer-bottom">
+    <span>&copy; 2026 DPMPPA Kota Pekalongan. Seluruh hak dilindungi.</span>
+    <div class="socials">
+      <a href="#" aria-label="Instagram"><i class="bi bi-instagram"></i></a>
+      <a href="#" aria-label="Facebook"><i class="bi bi-facebook"></i></a>
+      <a href="#" aria-label="WhatsApp"><i class="bi bi-whatsapp"></i></a>
+    </div>
+  </div>
+</footer>
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+<script>
+  // dock active state
+  document.querySelectorAll('.dock-item').forEach(item => {
+    item.addEventListener('click', e => {
+      e.preventDefault();
+      document.querySelectorAll('.dock-item').forEach(i => i.classList.remove('active'));
+      item.classList.add('active');
+    });
+  });
+
+  // decorative background network (very subtle, whole page)
+  (function initBg(){
+    const field = document.getElementById('bgField');
+    const svg = document.getElementById('bgSvg');
+    const icons = ['bi-shield-heart','bi-house-heart','bi-people','bi-heart','bi-signpost-split','bi-building','bi-clipboard-pulse'];
+    const count = window.innerWidth < 768 ? 7 : 14;
+    const points = [];
+
+    for(let i=0;i<count;i++){
+      const x = Math.random()*96+2;
+      const y = Math.random()*96+2;
+      points.push({x,y});
+      const el = document.createElement('i');
+      const accent = i % 5 === 0;
+      el.className = 'bi ' + icons[i % icons.length] + ' bg-icon' + (accent ? ' accent' : '');
+      el.style.left = x + '%';
+      el.style.top = y + '%';
+      el.style.fontSize = (16 + Math.random()*14) + 'px';
+      el.style.animationDuration = (7 + Math.random()*6) + 's';
+      el.style.animationDelay = (Math.random()*5) + 's';
+      field.appendChild(el);
+    }
+
+    let linesHtml = '';
+    for(let i=0;i<points.length;i++){
+      for(let j=i+1;j<points.length;j++){
+        const dx = points[i].x-points[j].x, dy = points[i].y-points[j].y;
+        if(Math.sqrt(dx*dx+dy*dy) < 22){
+          linesHtml += `<line x1="${points[i].x}%" y1="${points[i].y}%" x2="${points[j].x}%" y2="${points[j].y}%"/>`;
+        }
+      }
+    }
+    svg.innerHTML = linesHtml;
+  })();
+  // profil page: password visibility toggle + demo form submit
+  document.querySelectorAll('.toggle-eye').forEach(btn => {
+    btn.addEventListener('click', () => {
+      const input = document.getElementById(btn.dataset.target);
+      const icon = btn.querySelector('i');
+      const show = input.type === 'password';
+      input.type = show ? 'text' : 'password';
+      icon.className = show ? 'bi bi-eye-slash' : 'bi bi-eye';
+    });
+  });
+</script>
+</body>
+</html>

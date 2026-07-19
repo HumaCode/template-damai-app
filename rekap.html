@@ -1,0 +1,969 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Rekap Laporan — DAMAI Kota Pekalongan</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.css">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+  :root{
+    color-scheme: light only;
+    --ink:#122E2E;
+    --ink-soft:#4B6664;
+    --ink-faint:#8FA3A1;
+    --paper:#F4F7F5;
+    --card:#FFFFFF;
+    --panel:#0E3D3B;
+    --panel-deep:#0A2E2C;
+    --coral:#E4602E;
+    --coral-deep:#B94A22;
+    --amber:#E8A23D;
+    --amber-deep:#8A5A0E;
+    --green:#2F8F6C;
+    --green-deep:#1F6B4E;
+    --line: rgba(18,46,46,0.10);
+    --shadow: 0 10px 30px rgba(14,61,59,0.08);
+    --dock-h: 66px;
+  }
+  *{ box-sizing:border-box; }
+  html,body{ height:100%; }
+  body{
+    margin:0;
+    font-family:'Poppins', sans-serif;
+    background: var(--paper);
+    color: var(--ink);
+    position:relative;
+    overflow-x:hidden;
+  }
+  a{ text-decoration:none; }
+
+  /* ---------- decorative background network (subtle, behind content) ---------- */
+  .bg-field{
+    position:fixed; inset:0; z-index:0; pointer-events:none; overflow:hidden;
+  }
+  .bg-field svg{ position:absolute; inset:0; width:100%; height:100%; }
+  .bg-field svg line{
+    stroke: rgba(14,61,59,0.07);
+    stroke-width:1;
+    stroke-dasharray: 3 7;
+    animation: dashmove 16s linear infinite;
+  }
+  @keyframes dashmove{ to{ stroke-dashoffset:-200; } }
+  .bg-icon{
+    position:absolute;
+    color: var(--panel);
+    opacity:0.05;
+    animation: drift ease-in-out infinite;
+  }
+  .bg-icon.accent{ color: var(--coral); opacity:0.06; }
+  @keyframes drift{
+    0%,100%{ transform: translate(0,0) rotate(0deg); }
+    50%{ transform: translate(8px,-16px) rotate(5deg); }
+  }
+  @media (prefers-reduced-motion: reduce){
+    .bg-icon, .bg-field svg line, .crumb-line line{ animation:none !important; }
+  }
+
+  /* ---------- topbar + dock nav (distinctive: floating pill dock, not a sidebar) ---------- */
+  .topbar{
+    position:sticky; top:0; z-index:40;
+    background: rgba(244,247,245,0.86);
+    backdrop-filter: blur(10px);
+    border-bottom: 1px solid var(--line);
+  }
+  .topbar-inner{
+    width:100%;
+    display:flex; align-items:center; justify-content:space-between;
+    padding: 14px clamp(18px, 3vw, 40px);
+    gap:18px;
+  }
+  .brand{
+    display:flex; align-items:center; gap:9px;
+    font-weight:700; font-size:19px; color:var(--panel);
+    flex:0 0 auto;
+  }
+  .brand i{ color:var(--coral); font-size:20px; }
+
+  .dock{
+    display:flex; align-items:center; gap:4px;
+    background:#fff;
+    border:1px solid var(--line);
+    border-radius:999px;
+    padding:6px;
+    box-shadow: var(--shadow);
+  }
+  .dock-item{
+    display:flex; align-items:center; gap:7px;
+    padding:9px 16px;
+    border-radius:999px;
+    font-size:13.5px; font-weight:500;
+    color: var(--ink-soft);
+    white-space:nowrap;
+    transition: background .18s ease, color .18s ease;
+  }
+  .dock-item i{ font-size:15px; }
+  .dock-item:hover{ background: rgba(14,61,59,0.06); color:var(--panel); }
+  .dock-item.active{ background: var(--panel); color:#fff; }
+  .dock-item.dropdown-toggle::after{ margin-left:6px; vertical-align:1px; }
+
+  .dock-sep{ width:1px; height:22px; background:var(--line); margin:0 4px; flex:0 0 auto; }
+
+  .dock-dropdown-menu{
+    margin-top:10px !important;
+    border:1px solid var(--line);
+    border-radius:14px;
+    box-shadow: var(--shadow);
+    padding:8px;
+    min-width:200px;
+  }
+  .dock-dropdown-item{
+    display:flex; align-items:center; gap:10px;
+    padding:9px 12px; border-radius:10px;
+    font-size:13px; font-weight:500; color:var(--ink);
+    transition: background .15s ease, color .15s ease;
+  }
+  .dock-dropdown-item i{ font-size:15px; color:var(--panel); width:18px; text-align:center; }
+  .dock-dropdown-item:hover{ background: rgba(14,61,59,0.07); color:var(--panel); }
+
+  .topbar-right{ display:flex; align-items:center; gap:10px; flex:0 0 auto; }
+  .icon-btn{
+    position:relative;
+    width:40px; height:40px; border-radius:50%;
+    display:flex; align-items:center; justify-content:center;
+    background:#fff; border:1px solid var(--line);
+    color:var(--ink-soft); font-size:16px; cursor:pointer;
+  }
+  .icon-btn .dot{
+    position:absolute; top:8px; right:9px;
+    width:7px; height:7px; border-radius:50%;
+    background: var(--coral); border:1.5px solid #fff;
+  }
+  .profile-chip{
+    display:flex; align-items:center; gap:9px;
+    background:#fff; border:1px solid var(--line);
+    border-radius:999px; padding:5px 12px 5px 5px;
+    cursor:pointer;
+  }
+  .avatar{
+    width:32px; height:32px; border-radius:50%;
+    background: var(--panel); color:#fff;
+    display:flex; align-items:center; justify-content:center;
+    font-size:12.5px; font-weight:600;
+  }
+  .profile-chip .who{ line-height:1.2; }
+  .profile-chip strong{ display:block; font-size:12.5px; }
+  .profile-chip small{ color:var(--ink-faint); font-size:11px; }
+
+  /* mobile dock becomes a bottom tab bar */
+  @media (max-width: 767.98px){
+    .dock{
+      position:fixed; left:12px; right:12px; bottom:12px; z-index:50;
+      justify-content:flex-start;
+      padding:8px;
+      overflow-x:auto;
+      scrollbar-width:none;
+    }
+    .dock::-webkit-scrollbar{ display:none; }
+    .dock-item{ flex-direction:column; gap:3px; padding:7px 10px; font-size:10px; flex:0 0 auto; }
+    .dock-item span{ display:block; }
+    .dock-sep{ display:none; }
+    .dock-dropdown-menu{ position:fixed !important; left:12px !important; right:12px !important; bottom:76px !important; width:auto; }
+    body{ padding-bottom: 84px; }
+  }
+  @media (min-width:768px) and (max-width:1199.98px){
+    .dock-item span{ display:none; }
+    .dock-item{ padding:10px; }
+  }
+
+  /* ---------- content ---------- */
+  .content{
+    position:relative; z-index:1;
+    width:100%;
+    padding: 26px clamp(18px, 3vw, 40px) 60px;
+  }
+
+  /* interactive animated breadcrumb */
+  .crumb{
+    display:flex; align-items:center; gap:0;
+    margin-bottom:26px; flex-wrap:wrap;
+  }
+  .crumb-item{
+    display:flex; align-items:center; gap:6px;
+    background:#fff; border:1px solid var(--line);
+    padding:6px 13px; border-radius:999px;
+    font-size:12.5px; font-weight:500; color:var(--ink-soft);
+    transition: transform .15s ease, color .15s ease, border-color .15s ease;
+  }
+  .crumb-item i{ font-size:13px; }
+  a.crumb-item:hover{ transform: translateY(-2px); color:var(--panel); border-color:var(--panel); }
+  .crumb-item.current{ background: var(--panel); color:#fff; border-color:var(--panel); }
+  .crumb-line{ width:34px; height:12px; display:flex; align-items:center; }
+  .crumb-line svg{ width:100%; height:100%; }
+  .crumb-line line{ stroke: var(--coral); stroke-width:1.6; stroke-dasharray:3 4; animation: dashmove 3.5s linear infinite; }
+
+  .page-head{
+    display:flex; align-items:flex-end; justify-content:space-between;
+    gap:16px; flex-wrap:wrap; margin-bottom:26px;
+  }
+  .eyebrow{
+    font-size:12px; font-weight:600; letter-spacing:1px; text-transform:uppercase;
+    color: var(--coral-deep);
+  }
+  .page-head h1{
+    font-size:24px; font-weight:600; margin:6px 0 4px; color:var(--ink);
+  }
+  .page-head p{ margin:0; color:var(--ink-soft); font-size:13.5px; }
+  .date-chip{
+    background:#fff; border:1px solid var(--line); border-radius:12px;
+    padding:9px 14px; font-size:12.5px; color:var(--ink-soft);
+    display:flex; align-items:center; gap:8px;
+  }
+  .date-chip i{ color:var(--coral); }
+
+  /* stat grid */
+  .stat-grid{
+    display:grid; grid-template-columns:repeat(4,1fr); gap:16px;
+    margin-bottom:22px;
+  }
+  .stat-card{
+    background:var(--card); border:1px solid var(--line); border-radius:18px;
+    padding:20px; box-shadow:var(--shadow);
+    display:flex; flex-direction:column; gap:10px;
+  }
+  .stat-top{ display:flex; align-items:center; justify-content:space-between; }
+  .stat-icon{
+    width:38px; height:38px; border-radius:12px;
+    display:flex; align-items:center; justify-content:center; font-size:17px;
+  }
+  .stat-icon.i-teal{ background:rgba(14,61,59,0.08); color:var(--panel); }
+  .stat-icon.i-amber{ background:rgba(232,162,61,0.15); color:var(--amber-deep); }
+  .stat-icon.i-coral{ background:rgba(228,96,46,0.12); color:var(--coral-deep); }
+  .stat-icon.i-green{ background:rgba(47,143,108,0.12); color:var(--green-deep); }
+  .stat-trend{ font-size:11.5px; font-weight:600; color:var(--green-deep); display:flex; align-items:center; gap:3px; }
+  .stat-num{ font-size:26px; font-weight:700; color:var(--ink); }
+  .stat-label{ font-size:12.5px; color:var(--ink-soft); }
+
+  /* two column panels */
+  .grid-2col{ display:grid; grid-template-columns: 1.4fr 1fr; gap:16px; margin-bottom:16px; align-items:stretch; }
+  .panel-card{
+    background:var(--card); border:1px solid var(--line); border-radius:18px;
+    padding:22px; box-shadow:var(--shadow);
+  }
+  .panel-head{ display:flex; align-items:center; justify-content:space-between; margin-bottom:16px; }
+  .panel-head h2{ font-size:15px; font-weight:600; margin:0; }
+  .panel-head .see-all{ font-size:12px; color:var(--coral-deep); font-weight:600; }
+
+  .bar-chart{ display:flex; align-items:flex-end; gap:12px; height:170px; padding-top:6px; }
+  .bar-chart .bar-col{ flex:1; display:flex; flex-direction:column; align-items:center; gap:8px; height:100%; justify-content:flex-end; }
+  .bar-chart .bar{ width:100%; max-width:26px; border-radius:8px 8px 4px 4px; background: linear-gradient(180deg, var(--panel), var(--panel-deep)); transition: transform .2s ease; }
+  .bar-chart .bar-col:nth-child(4) .bar,.bar-chart .bar-col:nth-child(5) .bar{ background: linear-gradient(180deg, var(--coral), var(--coral-deep)); }
+  .bar-chart .bar-col:hover .bar{ transform: scaleY(1.04); transform-origin:bottom; }
+  .bar-chart .bar-lbl{ font-size:11px; color:var(--ink-faint); }
+
+  .queue-item{ display:flex; align-items:center; gap:12px; padding:11px 0; border-bottom:1px solid var(--line); }
+  .queue-item:last-child{ border-bottom:0; padding-bottom:0; }
+  .queue-dot{ width:9px; height:9px; border-radius:50%; flex:0 0 auto; }
+  .queue-dot.pending{ background:var(--amber); }
+  .queue-dot.referred{ background:var(--panel); }
+  .queue-dot.done{ background:var(--green); }
+  .queue-text{ flex:1; }
+  .queue-text strong{ display:block; font-size:13px; }
+  .queue-text small{ color:var(--ink-faint); font-size:11.5px; }
+  .queue-time{ font-size:11px; color:var(--ink-faint); white-space:nowrap; }
+
+  /* table */
+  .table-card{ overflow-x:auto; }
+  table.laporan{ width:100%; border-collapse:collapse; font-size:13px; min-width:640px; }
+  table.laporan th{
+    text-align:left; padding:10px 12px; color:var(--ink-faint);
+    font-weight:600; font-size:11.5px; text-transform:uppercase; letter-spacing:0.4px;
+    border-bottom:1px solid var(--line);
+  }
+  table.laporan td{ padding:13px 12px; border-bottom:1px solid var(--line); color:var(--ink); }
+  table.laporan tr:last-child td{ border-bottom:0; }
+  .kode{ font-weight:600; color:var(--panel); }
+  .badge-status{
+    display:inline-flex; align-items:center; gap:6px;
+    padding:5px 11px; border-radius:999px; font-size:11.5px; font-weight:600;
+    border:1px solid transparent;
+  }
+  .badge-pending{ background:rgba(232,162,61,0.13); color:var(--amber-deep); border-color:rgba(232,162,61,0.3); }
+  .badge-processing{ background:rgba(228,96,46,0.1); color:var(--coral-deep); border-color:rgba(228,96,46,0.28); }
+  .badge-done{ background:rgba(47,143,108,0.12); color:var(--green-deep); border-color:rgba(47,143,108,0.28); }
+  .badge-referred{ background:rgba(14,61,59,0.08); color:var(--panel); border-color:rgba(14,61,59,0.22); }
+  .badge-dpmppa{ background:rgba(10,46,44,0.14); color:var(--panel-deep); border-color:rgba(10,46,44,0.3); }
+
+  /* laporan masuk page */
+  .icon-action{
+    appearance:none; -webkit-appearance:none;
+    width:34px; height:34px; border-radius:10px; border:1px solid var(--line);
+    background:#fff; color:var(--ink-soft); font-size:14px; margin-right:6px;
+    display:inline-flex; align-items:center; justify-content:center;
+    padding:0; line-height:1; cursor:pointer;
+    transition: background .15s ease, color .15s ease, border-color .15s ease, transform .1s ease;
+  }
+  .icon-action:last-child{ margin-right:0; }
+  .icon-action:hover{ background: rgba(14,61,59,0.06); color:var(--panel); border-color:var(--panel); }
+  .icon-action:active{ transform: translateY(1px); }
+  .icon-action.view{ background:rgba(14,61,59,0.06); color:var(--panel); border-color:rgba(14,61,59,0.18); }
+  .icon-action.view:hover{ background:var(--panel); color:#fff; }
+  .icon-action.approve{ background:rgba(47,143,108,0.1); color:var(--green-deep); border-color:rgba(47,143,108,0.25); }
+  .icon-action.approve:hover{ background:var(--green); color:#fff; border-color:var(--green); }
+  .icon-action.send{ background:rgba(228,96,46,0.1); color:var(--coral-deep); border-color:rgba(228,96,46,0.25); }
+  .icon-action.send:hover{ background:var(--coral); color:#fff; border-color:var(--coral); }
+  .icon-action.danger:hover{ background: rgba(228,96,46,0.1); color:var(--coral-deep); border-color:var(--coral); }
+  .icon-action.assign{ background:rgba(228,96,46,0.1); color:var(--coral-deep); border-color:rgba(228,96,46,0.25); }
+  .icon-action.assign:hover{ background:var(--coral); color:#fff; border-color:var(--coral); }
+  .badge-unassigned{ background:transparent; border:1.4px dashed rgba(18,46,46,0.22); color:var(--ink-faint); }
+  .avatar-sm.staff{ background: var(--coral-deep); }
+  .muted-cell{ color:var(--ink-faint); font-size:12.5px; }
+
+  /* rekap page: filter bar */
+  .filter-bar{
+    display:flex; align-items:flex-end; gap:14px; flex-wrap:wrap; padding:4px;
+  }
+  .filter-bar .field{ flex:1 1 170px; min-width:150px; }
+  .btn-add{
+    display:flex; align-items:center; gap:7px;
+    background: var(--panel); color:#fff; border:0;
+    padding:11px 18px; border-radius:12px; font-size:13px; font-weight:600;
+    font-family:'Poppins',sans-serif; transition: background .15s ease; white-space:nowrap;
+  }
+  .btn-add:hover{ background: var(--panel-deep); }
+  @media (max-width:767.98px){
+    .filter-bar{ flex-direction:column; align-items:stretch; }
+    .filter-bar .field{ width:100%; }
+    .filter-bar button{ width:100%; justify-content:center; }
+  }
+
+  .dmc-modal{ border-radius:20px; border:1px solid var(--line); font-family:'Poppins',sans-serif; }
+  .dmc-modal .modal-header{ border-bottom:1px solid var(--line); padding:18px 22px; }
+  .dmc-modal .modal-title{ font-size:15.5px; font-weight:600; color:var(--ink); display:flex; align-items:center; gap:9px; }
+  .dmc-modal .modal-title i{ color:var(--coral-deep); }
+  .dmc-modal .modal-body{ padding:22px; }
+  .dmc-modal .modal-footer{ border-top:1px solid var(--line); padding:16px 22px; }
+  .btn-ghost{
+    background:#fff; border:1px solid var(--line); color:var(--ink-soft);
+    padding:11px 18px; border-radius:10px; font-size:13px; font-weight:600;
+    font-family:'Poppins',sans-serif;
+  }
+  .btn-ghost:hover{ background:var(--paper); }
+  .field{ margin-bottom:16px; }
+  .field label{ display:block; font-size:12.5px; font-weight:600; color:var(--ink-soft); margin-bottom:7px; }
+  .field-hint{ font-size:11px; color:var(--ink-faint); margin-top:6px; }
+  .input-shell{
+    display:flex; align-items:center; background:#fff;
+    border:1.5px solid var(--line); border-radius:12px; padding:0 14px;
+    transition: border-color .15s ease, box-shadow .15s ease;
+  }
+  .input-shell:focus-within{ border-color:var(--panel); box-shadow:0 0 0 4px rgba(14,61,59,0.08); }
+  .input-shell i{ color:#9AA9A7; font-size:16px; }
+  .input-shell input, .input-shell textarea{
+    border:0; outline:0; flex:1; padding:11px 10px; font-size:14.5px;
+    background:transparent; color:var(--ink); font-family:'Poppins',sans-serif;
+  }
+
+  /* detail modal specific */
+  .detail-grid{ display:grid; grid-template-columns:1fr 1fr; gap:14px; margin-bottom:16px; }
+  .detail-item label{ display:block; font-size:11px; font-weight:600; color:var(--ink-faint); text-transform:uppercase; letter-spacing:0.4px; margin-bottom:5px; }
+  .detail-item p{ margin:0; font-size:13.5px; color:var(--ink); font-weight:500; }
+  .detail-desc{
+    background:var(--paper); border:1px solid var(--line); border-radius:12px;
+    padding:14px; font-size:13px; color:var(--ink-soft); line-height:1.6; margin-bottom:16px;
+  }
+  .confirm-icon{
+    width:52px; height:52px; border-radius:16px; display:flex; align-items:center; justify-content:center;
+    font-size:22px; margin-bottom:14px;
+  }
+  @media (max-width:575.98px){ .detail-grid{ grid-template-columns:1fr; } }
+
+  .chip-filter{ display:flex; gap:8px; flex-wrap:wrap; }
+  .chip{
+    display:flex; align-items:center; gap:7px;
+    background:#fff; border:1px solid var(--line); border-radius:999px;
+    padding:8px 14px; font-size:12.5px; font-weight:500; color:var(--ink-soft);
+    font-family:'Poppins',sans-serif; transition: background .15s ease, color .15s ease, border-color .15s ease;
+  }
+  .chip:hover{ border-color:var(--panel); color:var(--panel); }
+  .chip.active{ background:var(--panel); border-color:var(--panel); color:#fff; }
+  .chip-dot{ width:7px; height:7px; border-radius:50%; flex:0 0 auto; }
+  .chip-dot.pending{ background:var(--amber); }
+  .chip-dot.processing{ background:var(--coral); }
+  .chip-dot.referred{ background:var(--panel); }
+  .chip-dot.done{ background:var(--green); }
+  .chip.active .chip-dot{ background:#fff; }
+
+  .search-shell{
+    display:flex; align-items:center; gap:9px;
+    background:#fff; border:1px solid var(--line); border-radius:12px;
+    padding:8px 14px; min-width:230px; margin-left:auto;
+  }
+  .search-shell i{ color:#9AA9A7; font-size:14px; }
+  .search-shell input{
+    border:0; outline:0; flex:1; font-size:13px; background:transparent; color:var(--ink);
+    font-family:'Poppins',sans-serif;
+  }
+
+  .laporan-rich td{ vertical-align:middle; }
+  .laporan-rich td[style*="--accent"]{ border-left:3px solid var(--accent); }
+  .laporan-rich tr:hover{ background:rgba(14,61,59,0.025); }
+
+  .kode-pill{
+    display:inline-flex; align-items:center; gap:4px;
+    background:rgba(14,61,59,0.06); color:var(--panel);
+    font-weight:600; font-size:12px; padding:5px 10px; border-radius:8px;
+    font-family:'Poppins',sans-serif;
+  }
+  .judul-link{ display:block; color:var(--ink); font-weight:600; font-size:13.5px; }
+  .judul-link:hover{ color:var(--coral-deep); }
+  .judul-tag{ font-size:11px; color:var(--ink-faint); margin-top:3px; display:flex; align-items:center; gap:5px; }
+
+  .pelapor-cell{ display:flex; align-items:center; gap:10px; }
+  .avatar-sm{
+    width:32px; height:32px; border-radius:50%; flex:0 0 auto;
+    background: var(--panel); color:#fff; font-size:11.5px; font-weight:600;
+    display:flex; align-items:center; justify-content:center;
+  }
+  .pelapor-cell strong{ display:block; font-size:12.5px; font-weight:600; }
+  .pelapor-cell small{ color:var(--ink-faint); font-size:11px; }
+
+  .wilayah-cell{ display:flex; flex-direction:column; gap:6px; align-items:flex-start; }
+  .wilayah-cell > span:first-child{ font-size:12.5px; color:var(--ink); display:flex; align-items:center; gap:5px; }
+  .wilayah-cell > span:first-child i{ color:var(--coral-deep); font-size:12px; }
+  .sub-badge{ padding:3px 9px; font-size:10.5px; }
+
+  .empty-state{ text-align:center; padding:44px 20px; color:var(--ink-faint); }
+  .empty-state i{ font-size:30px; margin-bottom:10px; display:block; color:var(--line); }
+  .empty-state p{ font-size:13px; margin:0; }
+
+  @media (max-width:575.98px){
+    .search-shell{ margin-left:0; width:100%; }
+  }
+
+  /* footer */
+  .site-footer{
+    position:relative; z-index:1;
+    background: radial-gradient(120% 140% at 80% 0%, #135450 0%, var(--panel) 45%, var(--panel-deep) 100%);
+    color:#CFE6DF; margin-top:20px;
+  }
+  .footer-inner{
+    width:100%; padding:44px clamp(18px, 3vw, 40px) 26px;
+    display:grid; grid-template-columns: 1.3fr 1fr 1fr; gap:32px;
+  }
+  .footer-brand{ display:flex; align-items:center; gap:9px; font-weight:700; font-size:17px; color:#fff; margin-bottom:10px; }
+  .footer-brand i{ color:var(--coral); }
+  .site-footer p{ font-size:12.5px; line-height:1.7; color:#AFD7CC; max-width:32ch; }
+  .footer-col h6{ font-size:12px; text-transform:uppercase; letter-spacing:1px; color:#7FC9B6; margin-bottom:14px; }
+  .footer-col a{ display:block; font-size:12.5px; color:#CFE6DF; margin-bottom:9px; }
+  .footer-col a:hover{ color:var(--coral); }
+  .footer-bottom{
+    border-top:1px solid rgba(255,255,255,0.12);
+    padding:16px clamp(18px, 3vw, 40px); width:100%;
+    display:flex; align-items:center; justify-content:space-between; flex-wrap:wrap; gap:10px;
+    font-size:11.5px; color:#8FBCB0;
+  }
+  .footer-bottom .socials{ display:flex; gap:10px; }
+  .footer-bottom .socials a{
+    width:30px; height:30px; border-radius:50%; border:1px solid rgba(255,255,255,0.18);
+    display:flex; align-items:center; justify-content:center; color:#CFE6DF; font-size:13px;
+  }
+  .footer-bottom .socials a:hover{ background:var(--coral); border-color:var(--coral); color:#fff; }
+
+  /* responsive */
+  @media (max-width: 991.98px){
+    .stat-grid{ grid-template-columns:repeat(2,1fr); }
+    .grid-2col{ grid-template-columns:1fr; }
+    .footer-inner{ grid-template-columns:1fr 1fr; }
+  }
+  @media (max-width: 575.98px){
+    .stat-grid{ grid-template-columns:1fr; }
+    .topbar-right .profile-chip .who{ display:none; }
+    .footer-inner{ grid-template-columns:1fr; padding:34px 20px 20px; }
+    .page-head{ align-items:flex-start; }
+  }
+</style>
+</head>
+<body>
+
+<div class="bg-field" id="bgField"><svg id="bgSvg"></svg></div>
+
+<header class="topbar">
+  <div class="topbar-inner">
+    <a class="brand" href="#"><i class="bi bi-shield-heart"></i> DAMAI</a>
+
+    <nav class="dock" id="dock">
+      <a class="dock-item" href="dashboard.html"><i class="bi bi-speedometer2"></i><span>Dashboard</span></a>
+      <a class="dock-item" href="laporan.html"><i class="bi bi-envelope-open"></i><span>Laporan masuk</span></a>
+      <a class="dock-item" href="penugasan.html"><i class="bi bi-person-check"></i><span>Penugasan</span></a>
+      <a class="dock-item" href="#"><i class="bi bi-inbox"></i><span>Rujukan</span></a>
+      <a class="dock-item" href="#"><i class="bi bi-clipboard-pulse"></i><span>Diproses</span></a>
+      <a class="dock-item" href="#"><i class="bi bi-heart-pulse"></i><span>Pelayanan</span></a>
+      <a class="dock-item active" href="#"><i class="bi bi-file-earmark-bar-graph"></i><span>Rekap</span></a>
+      <a class="dock-item" href="wilayah.html"><i class="bi bi-map"></i><span>Wilayah</span></a>
+
+      <div class="dock-sep"></div>
+
+      <div class="dropdown">
+        <a class="dock-item dropdown-toggle" href="#" role="button" data-bs-toggle="dropdown" aria-expanded="false">
+          <i class="bi bi-sliders2"></i><span>Konfigurasi</span>
+        </a>
+        <ul class="dropdown-menu dock-dropdown-menu">
+          <li><a class="dock-dropdown-item" href="#"><i class="bi bi-person-badge"></i> Role</a></li>
+          <li><a class="dock-dropdown-item" href="#"><i class="bi bi-key"></i> Permission</a></li>
+          <li><a class="dock-dropdown-item" href="#"><i class="bi bi-shield-lock"></i> Akses user</a></li>
+          <li><a class="dock-dropdown-item" href="#"><i class="bi bi-people"></i> User</a></li>
+        </ul>
+      </div>
+
+      <div class="dropdown">
+        <a class="dock-item dropdown-toggle" href="#" role="button" data-bs-toggle="dropdown" aria-expanded="false">
+          <i class="bi bi-gear"></i><span>Setting</span>
+        </a>
+        <ul class="dropdown-menu dock-dropdown-menu">
+          <li><a class="dock-dropdown-item" href="#"><i class="bi bi-person-circle"></i> Profil</a></li>
+          <li><a class="dock-dropdown-item" href="#"><i class="bi bi-gear-wide-connected"></i> Pengaturan</a></li>
+        </ul>
+      </div>
+    </nav>
+
+    <div class="topbar-right">
+      <button class="icon-btn" aria-label="Notifikasi"><i class="bi bi-bell"></i><span class="dot"></span></button>
+      <div class="profile-chip">
+        <div class="avatar">DP</div>
+        <div class="who">
+          <strong>Admin DPMPPA</strong>
+          <small>Kota Pekalongan</small>
+        </div>
+        <i class="bi bi-chevron-down" style="font-size:11px;color:var(--ink-faint);"></i>
+      </div>
+    </div>
+  </div>
+</header>
+
+<main class="content">
+
+  <nav class="crumb" aria-label="breadcrumb">
+    <a class="crumb-item" href="dashboard.html"><i class="bi bi-house"></i> Beranda</a>
+    <span class="crumb-line"><svg viewBox="0 0 40 12"><line x1="2" y1="6" x2="38" y2="6"/></svg></span>
+    <span class="crumb-item current"><i class="bi bi-file-earmark-bar-graph"></i> Rekap laporan</span>
+  </nav>
+
+  <div class="page-head">
+    <div>
+      <span class="eyebrow">Riwayat lengkap</span>
+      <h1>Rekap laporan</h1>
+      <p>Susun dan saring seluruh laporan berdasarkan status dan rentang tanggal, siap dicetak untuk kebutuhan pelaporan.</p>
+    </div>
+    <button type="button" class="btn-add" style="padding:11px 18px;">
+      <i class="bi bi-file-earmark-pdf"></i> Unduh PDF
+    </button>
+  </div>
+
+  <section class="panel-card" style="margin-bottom:16px;">
+    <div class="filter-bar">
+      <div class="field" style="margin-bottom:0;">
+        <label>Status</label>
+        <div class="input-shell">
+          <i class="bi bi-funnel"></i>
+          <select id="fStatus" style="border:0; outline:0; flex:1; padding:11px 10px; font-size:14px; background:transparent; color:var(--ink); font-family:'Poppins',sans-serif;">
+            <option value="">Semua status</option>
+            <option value="pending">Menunggu verifikasi</option>
+            <option value="processing">Diproses kelurahan</option>
+            <option value="referred">Dirujuk kecamatan</option>
+            <option value="dpmppa">Diproses DPMPPA</option>
+            <option value="done">Selesai</option>
+          </select>
+        </div>
+      </div>
+      <div class="field" style="margin-bottom:0;">
+        <label>Tanggal awal</label>
+        <div class="input-shell">
+          <i class="bi bi-calendar3"></i>
+          <input type="date" id="fStart" value="2026-07-01">
+        </div>
+      </div>
+      <div class="field" style="margin-bottom:0;">
+        <label>Tanggal akhir</label>
+        <div class="input-shell">
+          <i class="bi bi-calendar3-fill"></i>
+          <input type="date" id="fEnd" value="2026-07-19">
+        </div>
+      </div>
+      <button type="button" class="btn-add" id="btnApplyFilter" style="align-self:flex-end;">
+        <i class="bi bi-search"></i> Terapkan
+      </button>
+      <button type="button" class="btn-ghost" id="btnResetFilter" style="align-self:flex-end;">
+        Reset
+      </button>
+    </div>
+  </section>
+
+  <section class="stat-grid">
+    <div class="stat-card">
+      <div class="stat-top"><div class="stat-icon i-teal"><i class="bi bi-folder2-open"></i></div></div>
+      <div class="stat-num" id="sumTotal">31</div>
+      <div class="stat-label">Total pada rentang ini</div>
+    </div>
+    <div class="stat-card">
+      <div class="stat-top"><div class="stat-icon i-amber"><i class="bi bi-hourglass-split"></i></div></div>
+      <div class="stat-num" id="sumPending">12</div>
+      <div class="stat-label">Menunggu verifikasi</div>
+    </div>
+    <div class="stat-card">
+      <div class="stat-top"><div class="stat-icon i-coral"><i class="bi bi-clipboard-pulse"></i></div></div>
+      <div class="stat-num" id="sumProcess">14</div>
+      <div class="stat-label">Sedang ditangani</div>
+    </div>
+    <div class="stat-card">
+      <div class="stat-top"><div class="stat-icon i-green"><i class="bi bi-check-circle"></i></div></div>
+      <div class="stat-num" id="sumDone">5</div>
+      <div class="stat-label">Selesai</div>
+    </div>
+  </section>
+
+  <section class="panel-card table-card">
+    <div class="panel-head" style="flex-wrap:wrap; gap:14px;">
+      <h2>Data rekap laporan</h2>
+      <div class="search-shell">
+        <i class="bi bi-search"></i>
+        <input type="text" id="searchLaporan" placeholder="Cari kode, judul, atau nama pelapor...">
+      </div>
+    </div>
+
+    <table class="laporan laporan-rich">
+      <thead>
+        <tr><th style="width:44px;">No</th><th>Kode laporan</th><th>Nama pelapor</th><th>Judul laporan</th><th>Lokasi kejadian</th><th>Tanggal laporan</th><th>Status</th><th style="width:90px;">Aksi</th></tr>
+      </thead>
+      <tbody id="tblLaporan">
+        <tr data-status="pending" data-date="2026-07-17" data-search="lp0001 kekerasan di sekolah budi degayu"
+            data-kode="LP0001" data-judul="Kekerasan di Sekolah" data-kategori="Fisik &middot; lingkungan sekolah"
+            data-pelapor="Budi" data-kecamatan="Pekalongan Utara" data-kelurahan="Degayu"
+            data-status-label="Menunggu verifikasi" data-tanggal="17 Jul 2026"
+            data-deskripsi="Laporan dugaan kekerasan fisik yang terjadi di lingkungan sekolah, masih menunggu verifikasi awal oleh admin kelurahan.">
+          <td class="muted-cell">1</td>
+          <td style="--accent:var(--amber);"><span class="kode-pill"><i class="bi bi-hash"></i>LP0001</span></td>
+          <td>
+            <div class="pelapor-cell">
+              <span class="avatar-sm">B</span>
+              <div><strong>Budi</strong><small>Pelapor</small></div>
+            </div>
+          </td>
+          <td><a href="#" class="judul-link">Kekerasan di Sekolah</a></td>
+          <td class="muted-cell"><i class="bi bi-geo-alt" style="color:var(--coral-deep); margin-right:4px;"></i>Kelurahan Degayu</td>
+          <td class="muted-cell">17 Jul 2026</td>
+          <td><span class="badge-status badge-pending"><i class="bi bi-hourglass-split"></i> Menunggu Verifikasi</span></td>
+          <td>
+            <button class="icon-action view" title="Lihat detail" data-bs-toggle="modal" data-bs-target="#modalDetail" onclick="openDetail(this)"><i class="bi bi-eye"></i></button>
+          </td>
+        </tr>
+
+        <tr data-status="dpmppa" data-date="2026-07-17" data-search="lp0002 kekerasan seksual budi tirto"
+            data-kode="LP0002" data-judul="Kekerasan Seksual" data-kategori="Seksual &middot; korban anak"
+            data-pelapor="Budi" data-kecamatan="Pekalongan Barat" data-kelurahan="Tirto"
+            data-status-label="Diproses DPMPPA" data-tanggal="17 Jul 2026"
+            data-deskripsi="Kasus kekerasan seksual dengan korban anak, sudah dirujuk dan kini sedang ditangani langsung oleh DPMPPA Kota Pekalongan.">
+          <td class="muted-cell">2</td>
+          <td style="--accent:var(--panel-deep);"><span class="kode-pill"><i class="bi bi-hash"></i>LP0002</span></td>
+          <td>
+            <div class="pelapor-cell">
+              <span class="avatar-sm">B</span>
+              <div><strong>Budi</strong><small>Pelapor</small></div>
+            </div>
+          </td>
+          <td><a href="#" class="judul-link">Kekerasan Seksual</a></td>
+          <td class="muted-cell"><i class="bi bi-geo-alt" style="color:var(--coral-deep); margin-right:4px;"></i>Kelurahan Tirto</td>
+          <td class="muted-cell">17 Jul 2026</td>
+          <td><span class="badge-status badge-dpmppa"><i class="bi bi-building"></i> Diproses DPMPPA</span></td>
+          <td>
+            <button class="icon-action view" title="Lihat detail" data-bs-toggle="modal" data-bs-target="#modalDetail" onclick="openDetail(this)"><i class="bi bi-eye"></i></button>
+          </td>
+        </tr>
+
+        <tr data-status="processing" data-date="2026-07-15" data-search="lp0003 penelantaran anak sinta podosugih"
+            data-kode="LP0003" data-judul="Penelantaran Anak" data-kategori="Penelantaran &middot; usia 6 th"
+            data-pelapor="Sinta Nur" data-kecamatan="Pekalongan Barat" data-kelurahan="Podosugih"
+            data-status-label="Diproses kelurahan" data-tanggal="15 Jul 2026"
+            data-deskripsi="Laporan dugaan penelantaran anak, sedang ditangani oleh admin kelurahan setempat.">
+          <td class="muted-cell">3</td>
+          <td style="--accent:var(--coral);"><span class="kode-pill"><i class="bi bi-hash"></i>LP0003</span></td>
+          <td>
+            <div class="pelapor-cell">
+              <span class="avatar-sm">SN</span>
+              <div><strong>Sinta Nur</strong><small>Pelapor</small></div>
+            </div>
+          </td>
+          <td><a href="#" class="judul-link">Penelantaran Anak</a></td>
+          <td class="muted-cell"><i class="bi bi-geo-alt" style="color:var(--coral-deep); margin-right:4px;"></i>Kelurahan Podosugih</td>
+          <td class="muted-cell">15 Jul 2026</td>
+          <td><span class="badge-status badge-processing"><i class="bi bi-clipboard-pulse"></i> Diproses Kelurahan</span></td>
+          <td>
+            <button class="icon-action view" title="Lihat detail" data-bs-toggle="modal" data-bs-target="#modalDetail" onclick="openDetail(this)"><i class="bi bi-eye"></i></button>
+          </td>
+        </tr>
+
+        <tr data-status="referred" data-date="2026-07-14" data-search="lp0004 kdrt maya bendan"
+            data-kode="LP0004" data-judul="Kekerasan Dalam Rumah Tangga" data-kategori="KDRT &middot; korban dewasa"
+            data-pelapor="Maya Fitriani" data-kecamatan="Pekalongan Timur" data-kelurahan="Bendan"
+            data-status-label="Dirujuk ke kecamatan" data-tanggal="14 Jul 2026"
+            data-deskripsi="Kasus KDRT sudah diverifikasi kelurahan dan dirujuk ke tingkat kecamatan untuk penanganan lebih lanjut.">
+          <td class="muted-cell">4</td>
+          <td style="--accent:var(--panel);"><span class="kode-pill"><i class="bi bi-hash"></i>LP0004</span></td>
+          <td>
+            <div class="pelapor-cell">
+              <span class="avatar-sm">MF</span>
+              <div><strong>Maya Fitriani</strong><small>Pelapor</small></div>
+            </div>
+          </td>
+          <td><a href="#" class="judul-link">Kekerasan Dalam Rumah Tangga</a></td>
+          <td class="muted-cell"><i class="bi bi-geo-alt" style="color:var(--coral-deep); margin-right:4px;"></i>Kelurahan Bendan</td>
+          <td class="muted-cell">14 Jul 2026</td>
+          <td><span class="badge-status badge-referred"><i class="bi bi-signpost-split"></i> Dirujuk Kecamatan</span></td>
+          <td>
+            <button class="icon-action view" title="Lihat detail" data-bs-toggle="modal" data-bs-target="#modalDetail" onclick="openDetail(this)"><i class="bi bi-eye"></i></button>
+          </td>
+        </tr>
+
+        <tr data-status="done" data-date="2026-07-10" data-search="lp0005 perundungan dewi kramatsari"
+            data-kode="LP0005" data-judul="Perundungan di Sekolah" data-kategori="Bullying &middot; usia 13 th"
+            data-pelapor="Dewi Anggara" data-kecamatan="Pekalongan Selatan" data-kelurahan="Kramatsari"
+            data-status-label="Selesai" data-tanggal="10 Jul 2026"
+            data-deskripsi="Kasus perundungan telah selesai ditangani dengan mediasi antara pihak sekolah, korban, dan pelaku.">
+          <td class="muted-cell">5</td>
+          <td style="--accent:var(--green);"><span class="kode-pill"><i class="bi bi-hash"></i>LP0005</span></td>
+          <td>
+            <div class="pelapor-cell">
+              <span class="avatar-sm">DA</span>
+              <div><strong>Dewi Anggara</strong><small>Pelapor</small></div>
+            </div>
+          </td>
+          <td><a href="#" class="judul-link">Perundungan di Sekolah</a></td>
+          <td class="muted-cell"><i class="bi bi-geo-alt" style="color:var(--coral-deep); margin-right:4px;"></i>Kelurahan Kramatsari</td>
+          <td class="muted-cell">10 Jul 2026</td>
+          <td><span class="badge-status badge-done"><i class="bi bi-check-circle"></i> Selesai</span></td>
+          <td>
+            <button class="icon-action view" title="Lihat detail" data-bs-toggle="modal" data-bs-target="#modalDetail" onclick="openDetail(this)"><i class="bi bi-eye"></i></button>
+          </td>
+        </tr>
+
+        <tr data-status="pending" data-date="2026-07-08" data-search="lp0006 pelecehan verbal citra bendan"
+            data-kode="LP0006" data-judul="Pelecehan Verbal" data-kategori="Pelecehan &middot; korban dewasa"
+            data-pelapor="Citra Kusuma" data-kecamatan="Pekalongan Timur" data-kelurahan="Bendan"
+            data-status-label="Menunggu verifikasi" data-tanggal="08 Jul 2026"
+            data-deskripsi="Laporan dugaan pelecehan verbal di lingkungan kerja, menunggu proses verifikasi awal.">
+          <td class="muted-cell">6</td>
+          <td style="--accent:var(--amber);"><span class="kode-pill"><i class="bi bi-hash"></i>LP0006</span></td>
+          <td>
+            <div class="pelapor-cell">
+              <span class="avatar-sm">CK</span>
+              <div><strong>Citra Kusuma</strong><small>Pelapor</small></div>
+            </div>
+          </td>
+          <td><a href="#" class="judul-link">Pelecehan Verbal</a></td>
+          <td class="muted-cell"><i class="bi bi-geo-alt" style="color:var(--coral-deep); margin-right:4px;"></i>Kelurahan Bendan</td>
+          <td class="muted-cell">08 Jul 2026</td>
+          <td><span class="badge-status badge-pending"><i class="bi bi-hourglass-split"></i> Menunggu Verifikasi</span></td>
+          <td>
+            <button class="icon-action view" title="Lihat detail" data-bs-toggle="modal" data-bs-target="#modalDetail" onclick="openDetail(this)"><i class="bi bi-eye"></i></button>
+          </td>
+        </tr>
+      </tbody>
+    </table>
+
+    <div class="empty-state" id="emptyState" style="display:none;">
+      <i class="bi bi-inbox"></i>
+      <p>Tidak ada laporan yang cocok dengan filter ini.</p>
+    </div>
+  </section>
+
+
+  <!-- Modal: Detail laporan -->
+  <div class="modal fade" id="modalDetail" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered modal-lg">
+      <div class="modal-content dmc-modal">
+        <div class="modal-header">
+          <h5 class="modal-title"><i class="bi bi-file-earmark-text"></i> Detail laporan <span id="dtKode" class="kode-pill" style="margin-left:6px;"></span></h5>
+          <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Tutup"></button>
+        </div>
+        <div class="modal-body">
+          <h5 id="dtJudul" style="font-weight:600; margin-bottom:4px;"></h5>
+          <p id="dtKategori" style="color:var(--ink-faint); font-size:12.5px; margin-bottom:18px;"></p>
+
+          <div class="detail-grid">
+            <div class="detail-item"><label>Pelapor</label><p id="dtPelapor"></p></div>
+            <div class="detail-item"><label>Tanggal laporan</label><p id="dtTanggal"></p></div>
+            <div class="detail-item"><label>Kecamatan</label><p id="dtKecamatan"></p></div>
+            <div class="detail-item"><label>Kelurahan</label><p id="dtKelurahan"></p></div>
+          </div>
+
+          <div class="detail-item" style="margin-bottom:8px;"><label>Status</label></div>
+          <p id="dtStatus" style="margin-bottom:16px; font-size:13.5px; font-weight:500;"></p>
+
+          <div class="detail-item" style="margin-bottom:8px;"><label>Kronologi</label></div>
+          <div class="detail-desc" id="dtDeskripsi"></div>
+
+          <div class="detail-item" style="margin-bottom:8px;"><label>Bukti laporan</label></div>
+          <div class="input-shell" style="padding:12px 14px; color:var(--ink-faint); font-size:13px;">
+            <i class="bi bi-paperclip"></i><span>bukti-laporan.pdf (contoh lampiran)</span>
+          </div>
+        </div>
+        <div class="modal-footer">
+          <button type="button" class="btn-ghost" data-bs-dismiss="modal">Tutup</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+</main>
+
+<footer class="site-footer">
+  <div class="footer-inner">
+    <div>
+      <div class="footer-brand"><i class="bi bi-shield-heart"></i> DAMAI</div>
+      <p>Sistem pencatatan, verifikasi, dan penanganan kasus kekerasan terhadap perempuan dan anak — menghubungkan masyarakat, kelurahan, kecamatan, dan DPMPPA Kota Pekalongan.</p>
+    </div>
+    <div class="footer-col">
+      <h6>Navigasi</h6>
+      <a href="#">Dashboard</a>
+      <a href="#">Rujukan masuk</a>
+      <a href="#">Rekap laporan</a>
+      <a href="#">Pengaturan</a>
+    </div>
+    <div class="footer-col">
+      <h6>Kontak darurat</h6>
+      <a href="#"><i class="bi bi-telephone"></i> (0285) 421 xxx</a>
+      <a href="#"><i class="bi bi-envelope"></i> dpmppa@pekalongankota.go.id</a>
+      <a href="#"><i class="bi bi-geo-alt"></i> Kota Pekalongan</a>
+    </div>
+  </div>
+  <div class="footer-bottom">
+    <span>&copy; 2026 DPMPPA Kota Pekalongan. Seluruh hak dilindungi.</span>
+    <div class="socials">
+      <a href="#" aria-label="Instagram"><i class="bi bi-instagram"></i></a>
+      <a href="#" aria-label="Facebook"><i class="bi bi-facebook"></i></a>
+      <a href="#" aria-label="WhatsApp"><i class="bi bi-whatsapp"></i></a>
+    </div>
+  </div>
+</footer>
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+<script>
+  // dock active state
+  document.querySelectorAll('.dock-item').forEach(item => {
+    item.addEventListener('click', e => {
+      e.preventDefault();
+      document.querySelectorAll('.dock-item').forEach(i => i.classList.remove('active'));
+      item.classList.add('active');
+    });
+  });
+
+  // decorative background network (very subtle, whole page)
+  (function initBg(){
+    const field = document.getElementById('bgField');
+    const svg = document.getElementById('bgSvg');
+    const icons = ['bi-shield-heart','bi-house-heart','bi-people','bi-heart','bi-signpost-split','bi-building','bi-clipboard-pulse'];
+    const count = window.innerWidth < 768 ? 7 : 14;
+    const points = [];
+
+    for(let i=0;i<count;i++){
+      const x = Math.random()*96+2;
+      const y = Math.random()*96+2;
+      points.push({x,y});
+      const el = document.createElement('i');
+      const accent = i % 5 === 0;
+      el.className = 'bi ' + icons[i % icons.length] + ' bg-icon' + (accent ? ' accent' : '');
+      el.style.left = x + '%';
+      el.style.top = y + '%';
+      el.style.fontSize = (16 + Math.random()*14) + 'px';
+      el.style.animationDuration = (7 + Math.random()*6) + 's';
+      el.style.animationDelay = (Math.random()*5) + 's';
+      field.appendChild(el);
+    }
+
+    let linesHtml = '';
+    for(let i=0;i<points.length;i++){
+      for(let j=i+1;j<points.length;j++){
+        const dx = points[i].x-points[j].x, dy = points[i].y-points[j].y;
+        if(Math.sqrt(dx*dx+dy*dy) < 22){
+          linesHtml += `<line x1="${points[i].x}%" y1="${points[i].y}%" x2="${points[j].x}%" y2="${points[j].y}%"/>`;
+        }
+      }
+    }
+    svg.innerHTML = linesHtml;
+  })();
+  // rekap page: status + date range + search filter
+  (function rekapFilter(){
+    const statusSel = document.getElementById('fStatus');
+    const startInput = document.getElementById('fStart');
+    const endInput = document.getElementById('fEnd');
+    const search = document.getElementById('searchLaporan');
+    const applyBtn = document.getElementById('btnApplyFilter');
+    const resetBtn = document.getElementById('btnResetFilter');
+    const rows = document.querySelectorAll('#tblLaporan tr');
+    const empty = document.getElementById('emptyState');
+    const sumTotal = document.getElementById('sumTotal');
+    const sumPending = document.getElementById('sumPending');
+    const sumProcess = document.getElementById('sumProcess');
+    const sumDone = document.getElementById('sumDone');
+    if(!statusSel) return;
+
+    function applyFilter(){
+      const status = statusSel.value;
+      const start = startInput.value;
+      const end = endInput.value;
+      const q = search.value.trim().toLowerCase();
+      let visible = 0, cPending = 0, cProcess = 0, cDone = 0;
+
+      rows.forEach(row => {
+        const matchStatus = !status || row.dataset.status === status;
+        const matchStart = !start || row.dataset.date >= start;
+        const matchEnd = !end || row.dataset.date <= end;
+        const matchSearch = !q || row.dataset.search.includes(q);
+        const show = matchStatus && matchStart && matchEnd && matchSearch;
+        row.style.display = show ? '' : 'none';
+        if(show){
+          visible++;
+          if(row.dataset.status === 'pending') cPending++;
+          else if(row.dataset.status === 'done') cDone++;
+          else cProcess++;
+        }
+      });
+
+      empty.style.display = visible === 0 ? 'block' : 'none';
+      sumTotal.textContent = visible;
+      sumPending.textContent = cPending;
+      sumProcess.textContent = cProcess;
+      sumDone.textContent = cDone;
+    }
+
+    applyBtn.addEventListener('click', applyFilter);
+    search.addEventListener('input', applyFilter);
+    resetBtn.addEventListener('click', () => {
+      statusSel.value = '';
+      startInput.value = '';
+      endInput.value = '';
+      search.value = '';
+      applyFilter();
+    });
+
+    applyFilter();
+  })();
+
+  // detail modal population
+  function openDetail(btn){
+    const row = btn.closest('tr');
+    document.getElementById('dtKode').innerHTML = '<i class="bi bi-hash"></i>' + row.dataset.kode;
+    document.getElementById('dtJudul').textContent = row.dataset.judul;
+    document.getElementById('dtKategori').innerHTML = '<i class="bi bi-tag"></i> ' + row.dataset.kategori;
+    document.getElementById('dtPelapor').textContent = row.dataset.pelapor;
+    document.getElementById('dtTanggal').textContent = row.dataset.tanggal;
+    document.getElementById('dtKecamatan').textContent = row.dataset.kecamatan;
+    document.getElementById('dtKelurahan').textContent = row.dataset.kelurahan;
+    document.getElementById('dtStatus').textContent = row.dataset.statusLabel;
+    document.getElementById('dtDeskripsi').textContent = row.dataset.deskripsi;
+  }
+</script>
+</body>
+</html>
